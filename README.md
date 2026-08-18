@@ -16,7 +16,7 @@ Two things this project does beyond the basic tutorial version:
 ## Setup
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/ikeshavbansal/FlightAi.git
 cd airline-ai-assistant
 
 python -m venv .venv
@@ -46,24 +46,24 @@ changes are needed** — the app switches automatically when no key is found.
 1. Install Ollama from <https://ollama.com/download> (macOS, Windows, Linux).
 2. Download a small model that supports tool calling:
 
-   ```bash
-   ollama pull llama3.2        # ~2 GB, 3B parameters
-   ```
+    ```bash
+    ollama pull llama3.2        # ~2 GB, 3B parameters
+    ```
 
 3. Make sure Ollama is running (`ollama serve`, or just open the app), then
    check it:
 
-   ```bash
-   curl http://localhost:11434/v1/models
-   ```
+    ```bash
+    curl http://localhost:11434/v1/models
+    ```
 
 4. In `.env`, leave `OPENAI_API_KEY` empty, or force it:
 
-   ```
-   LLM_PROVIDER=ollama
-   OLLAMA_MODEL=llama3.2
-   OLLAMA_BASE_URL=http://localhost:11434/v1
-   ```
+    ```
+    LLM_PROVIDER=ollama
+    OLLAMA_MODEL=llama3.2
+    OLLAMA_BASE_URL=http://localhost:11434/v1
+    ```
 
 Heads-up: a 3B model is much weaker at tool calling than a hosted model. It
 sometimes forgets to call the tool, or invents a price instead. If that
@@ -89,7 +89,7 @@ Watch the terminal: every tool call prints a line.
 
 ### The problem
 
-Gradio's chat UI keeps a history of what is *visible on screen*: user messages
+Gradio's chat UI keeps a history of what is _visible on screen_: user messages
 and assistant text. But a tool-calling turn produces messages that are never
 visible:
 
@@ -100,7 +100,7 @@ messages.extend(tool_replies)        # {"role": "tool", "content": ..., "tool_ca
 
 Those two kinds of messages disappear the moment the function returns. On the
 next turn Gradio hands back only the visible text, so the model loses the fact
-that it looked up a price, and *why* it answered what it answered. It also
+that it looked up a price, and _why_ it answered what it answered. It also
 means you can never replay or debug the real conversation.
 
 The API is also strict here: an assistant message containing `tool_calls` must
@@ -139,16 +139,16 @@ independent conversations; a refresh starts a fresh one.
 
 Three layers, so nothing is left lying around:
 
-| When | What happens |
-| --- | --- |
-| User clicks **Clear chat** | `db.delete_session(session_id)` — rows gone immediately |
-| User closes or refreshes the tab | `demo.unload(...)` fires and deletes that session |
+| When                                            | What happens                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| User clicks **Clear chat**                      | `db.delete_session(session_id)` — rows gone immediately                |
+| User closes or refreshes the tab                | `demo.unload(...)` fires and deletes that session                      |
 | Tab dies silently (laptop closed, network drop) | A background sweeper deletes any session idle for more than 30 minutes |
-| Server restarts | `db.delete_all_sessions()` runs on startup |
+| Server restarts                                 | `db.delete_all_sessions()` runs on startup                             |
 
 Ticket prices live in a separate table and are never touched by this cleanup.
 
-If you *want* conversations to persist (support agents reading past chats, for
+If you _want_ conversations to persist (support agents reading past chats, for
 example), remove the `unload` handler and the startup wipe, and add a real user
 id instead of the session hash.
 
